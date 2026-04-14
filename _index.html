@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Chipak CRM - Система управления производством</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        * {
+            box-sizing: border-box;
+            padding: 0;
+            margin: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #ececec 50%, #f8f8f8 100%);
+            background-attachment: fixed;
+            color: #4a4a4a;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .main-container {
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .header h1 {
+            font-size: 3rem;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 400;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .company-info {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 40px;
+            box-shadow: none;
+            border: none;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .company-info h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+            font-weight: 400;
+        }
+
+        .company-info p {
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .module-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .module-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(245, 168, 155, 0.3);
+            border-color: #f5a89b;
+            background: #fff;
+        }
+
+
+
+        .module-header {
+            background: #f5f5f5;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .module-title {
+            font-size: 16px;
+            font-weight: 400;
+            color: #333;
+            margin: 0;
+        }
+
+        .module-content {
+            padding: 20px;
+        }
+
+        .module-description {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .module-features {
+            list-style: none;
+            margin-bottom: 0;
+        }
+
+        .module-features li {
+            color: #555;
+            margin-bottom: 8px;
+            position: relative;
+            padding-left: 20px;
+        }
+
+        .module-features li::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+
+        .dashboard-section {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: none;
+            border: none;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .dashboard-title {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            font-weight: 400;
+            text-align: center;
+        }
+
+        .orders-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .orders-table th {
+            background: #f5f5f5;
+            padding: 16px;
+            text-align: left;
+            font-weight: 500;
+            color: #333;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .orders-table td {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            color: #555;
+        }
+
+        .orders-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .orders-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .order-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-new {
+            background: #e3f2fd;
+            color: #1976d2;
+        }
+
+        .status-in-progress {
+            background: #fff3e0;
+            color: #f57c00;
+        }
+
+        .status-completed {
+            background: #e8f5e8;
+            color: #2e7d32;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .quick-action {
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            border-radius: 20px;
+            padding: 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .quick-action::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #f5a89b;
+        }
+
+        .quick-action:hover {
+            background: rgba(245, 168, 155, 0.05);
+            box-shadow: none;
+            transform: translateY(-5px);
+        }
+
+
+        .quick-action-title {
+            font-weight: 400;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .quick-action-desc {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 50px;
+            padding: 20px;
+            color: #666;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .main-container {
+                padding: 10px;
+            }
+
+            .modules-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* Global header styles - make all headers normal weight */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 400 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header">
+        </div>
+
+        <!-- Таблица заказов -->
+        <div class="dashboard-section">
+            <h2 class="dashboard-title">📋 Заказы</h2>
+            
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>№ Заказа</th>
+                        <th>Клиент</th>
+                        <th>Продукция</th>
+                        <th>Дата</th>
+                        <th>Статус</th>
+                        <th>Сумма</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>#001</td>
+                        <td>Иванов И.И.</td>
+                        <td>Кроватка + Шкаф</td>
+                        <td>15.01.2025</td>
+                        <td><span class="order-status status-new">Новый</span></td>
+                        <td>45,000 ₽</td>
+                    </tr>
+                    <tr>
+                        <td>#002</td>
+                        <td>Петрова А.С.</td>
+                        <td>Комод + Стол</td>
+                        <td>14.01.2025</td>
+                        <td><span class="order-status status-in-progress">В работе</span></td>
+                        <td>32,000 ₽</td>
+                    </tr>
+                    <tr>
+                        <td>#003</td>
+                        <td>Сидоров П.В.</td>
+                        <td>Кроватка + Стул</td>
+                        <td>13.01.2025</td>
+                        <td><span class="order-status status-completed">Завершен</span></td>
+                        <td>28,500 ₽</td>
+                    </tr>
+                    <tr>
+                        <td>#004</td>
+                        <td>Козлова Е.М.</td>
+                        <td>Шкаф + Комод</td>
+                        <td>12.01.2025</td>
+                        <td><span class="order-status status-new">Новый</span></td>
+                        <td>38,000 ₽</td>
+                    </tr>
+                    <tr>
+                        <td>#005</td>
+                        <td>Морозов Д.А.</td>
+                        <td>Кроватка + Стол + Стул</td>
+                        <td>11.01.2025</td>
+                        <td><span class="order-status status-in-progress">В работе</span></td>
+                        <td>52,000 ₽</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="quick-actions">
+                <div class="quick-action" onclick="openModule('sticker-generator')">
+                    <div class="quick-action-title">Создать стикеры</div>
+                    <div class="quick-action-desc">Генерация этикеток для заказов</div>
+                </div>
+                
+                <div class="quick-action" onclick="openModule('employee-payroll')">
+                    <div class="quick-action-title">Расчет зарплаты</div>
+                    <div class="quick-action-desc">Учет задач и выплат</div>
+                </div>
+                
+                <div class="quick-action" onclick="showReports()">
+                    <div class="quick-action-title">Отчеты</div>
+                    <div class="quick-action-desc">Аналитика по всем модулям</div>
+                </div>
+                
+                <div class="quick-action" onclick="showSettings()">
+                    <div class="quick-action-title">Настройки</div>
+                    <div class="quick-action-desc">Конфигурация системы</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Модули -->
+        <div class="modules-grid">
+            <!-- Модуль генератора стикеров -->
+            <div class="module-card" onclick="openModule('sticker-generator')">
+                <div class="module-header">
+                    <h3 class="module-title">Генератор стикеров</h3>
+                </div>
+                <div class="module-content">
+                <p class="module-description">
+                    Автоматическая генерация этикеток для мебели на основе заказов. 
+                    Поддержка массовой печати и индивидуальных стикеров.
+                </p>
+                <ul class="module-features">
+                    <li>Массовая генерация из CSV</li>
+                    <li>Одиночные стикеры</li>
+                    <li>Автоматические коды цветов</li>
+                    <li>Печать на Xprinter XP-460B</li>
+                    <li>Редактирование адресов</li>
+                </ul>
+                </div>
+            </div>
+
+            <!-- Модуль расчета зарплаты -->
+            <div class="module-card" onclick="openModule('employee-payroll')">
+                <div class="module-header">
+                    <h3 class="module-title">Расчет зарплаты</h3>
+                </div>
+                <div class="module-content">
+                <p class="module-description">
+                    Система учета выполненных задач и расчета зарплаты сотрудников. 
+                    Отслеживание производительности и выплат.
+                </p>
+                <ul class="module-features">
+                    <li>Управление сотрудниками</li>
+                    <li>Учет задач и часов</li>
+                    <li>Расчет зарплаты и премий</li>
+                    <li>Отчеты по производительности</li>
+                    <li>Статистика по периодам</li>
+                </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2025 Baby Chipak Factory CRM System | Версия 1.10 | Все права защищены</p>
+        </div>
+    </div>
+
+    <script>
+        // Функция для открытия модулей
+        function openModule(moduleName) {
+            switch(moduleName) {
+                case 'sticker-generator':
+                    // Переименуем текущий файл в sticker-generator.html
+                    window.location.href = 'sticker-generator.html';
+                    break;
+                case 'employee-payroll':
+                    window.location.href = 'employee-payroll.html';
+                    break;
+                default:
+                    console.log('Модуль не найден:', moduleName);
+            }
+        }
+
+        // Функция для показа отчетов
+        function showReports() {
+            alert('Функция отчетов будет доступна в следующих версиях системы');
+        }
+
+        // Функция для показа настроек
+        function showSettings() {
+            alert('Функция настроек будет доступна в следующих версиях системы');
+        }
+
+        // Функция для обновления статистики на главной странице
+        function updateDashboardStats() {
+            try {
+                // Получаем данные сотрудников
+                const employees = JSON.parse(localStorage.getItem('employees')) || [];
+                document.getElementById('totalEmployees').textContent = employees.length;
+
+                // Получаем данные задач
+                const tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+                document.getElementById('totalTasks').textContent = tasks.length;
+
+                // Подсчитываем общую зарплату
+                const totalPayroll = tasks.reduce((sum, task) => sum + task.totalAmount, 0);
+                document.getElementById('totalPayroll').textContent = totalPayroll.toLocaleString() + ' ₽';
+
+                // Получаем счетчик сгенерированных стикеров
+                const totalStickers = parseInt(localStorage.getItem('totalStickersGenerated') || '0');
+                document.getElementById('totalStickers').textContent = totalStickers;
+            } catch (error) {
+                console.log('Ошибка при обновлении статистики:', error);
+            }
+        }
+
+        // Обновляем статистику при загрузке страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            updateDashboardStats();
+            
+            // Обновляем статистику каждые 30 секунд
+            setInterval(updateDashboardStats, 30000);
+        });
+    </script>
+</body>
+</html>

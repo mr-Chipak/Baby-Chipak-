@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BabyChipak Sticker Generator</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <style>
+        * {
+            box-sizing: border-box;
+            padding: 0;
+            margin: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+                sans-serif;
+            background: linear-gradient(135deg, #f5f5f5 0%, #ececec 50%, #f8f8f8 100%);
+            background-attachment: fixed;
+            color: #4a4a4a;
+            line-height: 1.6;
+        }
+
+        .main-container {
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+
+        .tabs {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 0;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+            padding-left: 32px;
+        }
+
+        .tab {
+            padding: 12px 28px 12px 20px;
+            background: #D0D0CE;
+            border: 4px solid #D0D0CE;
+            border-bottom: none;
+            cursor: pointer;
+            font-size: 16px;
+            border-radius: 16px 16px 0 0;
+            margin-right: 4px;
+            margin-bottom: 0;
+            transition: all 0.3s ease;
+            color: #666;
+            font-weight: 500;
+            position: relative;
+            z-index: 0;
+        }
+
+        .tab:hover {
+            background: #DADADA;
+            color: #333;
+        }
+
+        .tab.active {
+            background: #f5a89b;
+            color: white;
+            border: none;
+            z-index: 2;
+            margin-bottom: 0;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .content {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: none;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .csv-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: none;
+            margin-bottom: 20px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .csv-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 20px;
+            font-weight: 400;
+        }
+
+        .file-upload {
+            border: 3px dashed #ddd;
+            border-radius: 16px;
+            padding: 40px;
+            text-align: center;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: rgba(250, 250, 250, 0.5);
+        }
+
+        .file-upload:hover {
+            border-color: #f5a89b;
+            background: rgba(245, 168, 155, 0.05);
+            transform: scale(1.01);
+        }
+
+        .file-upload.dragover {
+            border-color: #f5a89b;
+            background: rgba(245, 168, 155, 0.1);
+            box-shadow: 0 8px 24px rgba(245, 168, 155, 0.2);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .csv-textarea {
+            width: 100%;
+            height: 200px;
+            padding: 16px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 24px;
+            font-family: monospace;
+            font-size: 14px;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .csv-textarea:focus {
+            outline: none;
+            border-color: #f5a89b;
+            box-shadow: 0 0 0 4px rgba(245, 168, 155, 0.15);
+            background: #fefeff;
+        }
+
+        .button {
+            background: #f5a89b;
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(245, 168, 155, 0.3);
+        }
+
+        .button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 168, 155, 0.4);
+            background: #f39885;
+        }
+
+        .button:active {
+            transform: translateY(0);
+        }
+
+        .button:disabled {
+            background: #e8d7d5;
+            color: #c4a8a0;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .button.secondary {
+            background: #6c757d;
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+        }
+
+        .button.secondary:hover:not(:disabled) {
+            background: #5a6268;
+            box-shadow: 0 6px 20px rgba(108, 117, 125, 0.4);
+        }
+
+        .button.success {
+            background: #28a745;
+            box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+        }
+
+        .button.success:hover:not(:disabled) {
+            background: #218838;
+            box-shadow: 0 6px 20px rgba(40, 167, 69, 0.4);
+        }
+
+        .project-management-section {
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 2px solid #e0e0e0;
+        }
+
+        .project-management-section h3 {
+            margin-bottom: 15px;
+            color: #666;
+            font-size: 16px;
+            font-weight: 400;
+        }
+
+        .project-management-section p {
+            font-size: 12px;
+            color: #999;
+            margin-top: 10px;
+        }
+
+        /* Одинаковая ширина для всех кнопок в секции CSV и управления проектами */
+        .csv-section .button,
+        .project-management-section .button {
+            min-width: 220px;
+        }
+
+        .preview-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            border: none;
+            margin-bottom: 20px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .preview-section h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.3rem;
+            text-align: center;
+            font-weight: 400;
+        }
+
+        .stickers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100mm, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .sticker {
+            background: white;
+            border: 1px solid #000;
+            border-radius: 4px;
+            padding: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            font-family: 'Arial', sans-serif;
+            page-break-inside: avoid;
+            width: 100mm;
+            height: 50mm;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .sticker-controls {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            display: flex;
+            gap: 8px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            z-index: 10;
+        }
+
+        .sticker:hover .sticker-controls {
+            opacity: 1;
+        }
+
+        .sticker-control-btn {
+            background: #f5a89b;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 8px rgba(245, 168, 155, 0.5);
+            padding: 0;
+        }
+
+        .sticker-control-btn:hover {
+            background: #f39885;
+            transform: translateY(-2px) scale(1.1);
+            box-shadow: 0 4px 10px rgba(245, 168, 155, 0.6);
+        }
+
+        .sticker-control-btn:active {
+            transform: translateY(0) scale(1);
+        }
+
+        .sticker-control-btn svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: white;
+        }
+
+        .sticker-control-btn svg path {
+            stroke: white;
+            fill: none;
+        }
+
+        /* Модальное окно редактирования */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #333;
+            font-size: 24px;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 28px;
+            color: #999;
+            cursor: pointer;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s ease;
+        }
+
+        .modal-close:hover {
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .modal-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .modal-form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-form-group label {
+            font-size: 14px;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .modal-form-group input,
+        .modal-form-group textarea {
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .modal-form-group input:focus,
+        .modal-form-group textarea:focus {
+            outline: none;
+            border-color: #f5a89b;
+            box-shadow: 0 0 0 4px rgba(245, 168, 155, 0.15);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            justify-content: flex-end;
+        }
+
+        /* Стили для списка партнёров */
+        .partners-list {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .partner-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            padding: 12px 8px 12px 12px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            height: 48px;
+            width: calc(100% + 40px);
+            margin-left: -20px;
+            margin-right: -20px;
+            box-sizing: border-box;
+        }
+
+        .partner-item:hover {
+            border-color: #f5a89b;
+            box-shadow: 0 0 0 4px rgba(245, 168, 155, 0.15);
+            background: #fefeff;
+        }
+
+        .partner-item:last-child {
+            margin-bottom: 10px;
+        }
+
+        .partner-name {
+            font-size: 14px;
+            font-weight: 400;
+            color: #333;
+            flex: 1;
+            padding: 0;
+            margin: 0;
+        }
+
+        .partner-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .partner-edit-btn,
+        .partner-delete-btn {
+            background: #f5a89b;
+            border: none;
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(245, 168, 155, 0.3);
+        }
+
+        .partner-edit-btn:hover {
+            background: #f39885;
+            transform: translateY(-2px) scale(1.1);
+            box-shadow: 0 4px 10px rgba(245, 168, 155, 0.5);
+        }
+
+        .partner-delete-btn {
+            background: #dc3545;
+        }
+
+        .partner-delete-btn:hover {
+            background: #c82333;
+            transform: translateY(-2px) scale(1.1);
+            box-shadow: 0 4px 10px rgba(220, 53, 69, 0.5);
+        }
+
+        .partner-edit-btn svg,
+        .partner-delete-btn svg {
+            width: 14px;
+            height: 14px;
+            fill: none;
+            stroke: white;
+        }
+
+        .empty-partners {
+            text-align: center;
+            color: #666;
+            font-style: italic;
+            padding: 40px 20px;
+        }
+
+        .sticker-header {
+            margin-bottom: 0px;
+            text-align: center;
+            position: relative;
+            padding-top: 40px;
+        }
+
+        .brand-name {
+            font-size: 40px;
+            font-weight: 400;
+            color: #000;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+            line-height: 1.1;
+            letter-spacing: 10px;
+            text-align: center;
+            text-justify: inter-character;
+            width: calc(100% + 16px);
+            position: absolute;
+            top: 0;
+            left: -4.5px;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .separator {
+            height: 2px;
+            background-color: #000;
+            margin: 3px 0;
+        }
+
+        .model-code {
+            font-size: 33px;
+            font-weight: 400;
+            color: #000;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            line-height: 1.1;
+        }
+
+        .sticker-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            margin-top: 4px;
+        }
+
+        .info-row {
+            display: flex;
+            align-items: center;
+            padding: 0px 0;
+            min-height: 12px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .label {
+            font-size: 9px;
+            color: #666;
+            font-weight: 500;
+            min-width: 35px;
+            margin-right: 8px;
+            flex-shrink: 0;
+            text-transform: uppercase;
+            font-family: 'Arial', sans-serif;
+        }
+
+        .value {
+            font-size: 12px;
+            color: #000;
+            font-weight: 400;
+            flex: 1;
+            line-height: 1.2;
+            font-family: 'Arial', sans-serif;
+            min-height: 12px;
+        }
+
+        .value:empty::after {
+            content: '________________';
+            color: #ccc;
+        }
+
+        /* Точка: слово "из" в нумерации (i из N) должно быть строчными */
+        .lc-word {
+            text-transform: lowercase !important;
+        }
+
+        /* Специальные стили для полей, которые должны быть заглавными */
+        .sticker .info-row:nth-child(1) .value,
+        .sticker .info-row:nth-child(2) .value,
+        .sticker .info-row:nth-child(3) .value {
+            text-transform: uppercase;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            text-align: left;
+            padding-left: 22px;
+        }
+
+        .form-group input {
+            padding: 12px 20px;
+            border: 2px solid #e0e0e0;
+            border-radius: 50px;
+            font-size: 14px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #f5a89b;
+            box-shadow: 0 0 0 4px rgba(245, 168, 155, 0.15);
+            background: #fefeff;
+        }
+
+        .status {
+            padding: 14px 24px;
+            border-radius: 50px;
+            margin-bottom: 20px;
+            display: none;
+            font-weight: 500;
+        }
+
+        .status.success {
+            background: linear-gradient(135deg, #d4f4dd 0%, #c8f0d8 100%);
+            color: #2d7a4a;
+            border: 2px solid #a8e6c1;
+        }
+
+        .status.error {
+            background: linear-gradient(135deg, #ffd4d9 0%, #ffc8d0 100%);
+            color: #9a1f3a;
+            border: 2px solid #ffb3c1;
+        }
+
+        .download-section {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .address-edit-section {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+            border: none;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .address-edit-section h3 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.2rem;
+            font-weight: 400;
+        }
+
+        .order-address-form {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .order-address-form.address-not-edited {
+            background: #f5f5f5;
+            border-color: #d0d0d0;
+        }
+
+        .order-address-form.address-saved {
+            background: #d0d0d0;
+            border-color: #d0d0d0;
+            border-width: 2px;
+        }
+
+        .order-address-form.partner-store {
+            border-color: #B19CD9;
+            border-width: 2px;
+            box-shadow: 0 0 0 4px rgba(177, 156, 217, 0.15);
+        }
+
+        .order-address-form h4 {
+            margin: 0 0 10px 0;
+            color: #495057;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .order-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        .order-info span {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 3px;
+        }
+
+        .address-input-group {
+            display: flex;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .address-input-group input {
+            flex: 1;
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            border-radius: 50px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .address-input-group input:focus {
+            outline: none;
+            border-color: #f5a89b;
+            box-shadow: 0 0 0 4px rgba(245, 168, 155, 0.15);
+        }
+
+        .address-input-group button {
+            background: #f5a89b;
+            color: white;
+            border: 2px solid transparent;
+            padding: 10px 24px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-size: 14px;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(245, 168, 155, 0.3);
+        }
+
+        .order-address-form.address-saved .address-input-group button {
+            border-color: white;
+        }
+
+        .address-input-group button:hover {
+            background: #f39885;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 168, 155, 0.4);
+        }
+
+        .address-input-group button:focus,
+        .address-input-group button:active {
+            outline: none;
+        }
+
+        /* Кнопки в секции редактирования адресов */
+        .address-edit-section .button {
+            min-width: 180px;
+            padding: 14px 24px;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        /* Стили для печати */
+        @media print {
+            body {
+                margin: 0;
+                padding: 0;
+                background: white;
+            }
+            
+            .main-container {
+                padding: 0;
+            }
+            
+            .tabs, .form-section, .csv-section, .preview-section h3, .sticker-controls, #sticker-count, .modal-overlay {
+                display: none !important;
+            }
+            
+            .stickers-grid {
+                display: grid;
+                grid-template-columns: repeat(2, 100mm);
+                gap: 5mm;
+                margin: 0;
+                padding: 5mm;
+            }
+            
+            .sticker {
+                width: 100mm;
+                height: 50mm;
+                margin: 0;
+                box-shadow: none;
+                border: 1px solid #000;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            
+            .main-container {
+                padding: 10px;
+            }
+
+            .stickers-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .back-button {
+            background: #f5a89b;
+            border: none;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(245, 168, 155, 0.3);
+            margin: 0;
+            flex-shrink: 0;
+        }
+
+        .back-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 168, 155, 0.4);
+            background: #f39885;
+        }
+
+        .back-arrow {
+            width: 28px;
+            height: 28px;
+        }
+
+        .back-arrow path {
+            stroke: white;
+            stroke-width: 2.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .header-with-back {
+            display: flex;
+            align-items: stretch;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .title-badge {
+            background: #f5a89b;
+            color: white;
+            padding: 0 32px;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 400;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Global header styles - make all headers normal weight */
+        h1, h2, h3, h4, h5, h6 {
+            font-weight: 400 !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="header-with-back">
+            <button class="back-button" onclick="window.location.href='/'">
+                <svg class="back-arrow" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M15 18L9 12L15 6"/>
+                </svg>
+            </button>
+            <div class="title-badge">Генератор стикеров</div>
+        </div>
+        
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('single')">Одиночный стикер</button>
+            <button class="tab" onclick="showTab('mass')">Массовая генерация</button>
+            <button class="tab" onclick="showTab('partners')">Магазины-партнёры</button>
+        </div>
+
+        <div class="content">
+            <!-- Одиночный стикер -->
+            <div id="single-tab" class="tab-content active">
+                <div class="form-section">
+                    <div class="sticker-form">
+                        <h2>Настройки стикера</h2>
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label for="brand">Бренд:</label>
+                                <input type="text" id="brand" placeholder="Введите название бренда" value="BABY CHIPAK">
+                            </div>
+
+                             <div class="form-group">
+                                 <label for="model">Артикул:</label>
+                                 <input type="text" id="model" placeholder="Введите артикул" value="BC-J7.0-CM">
+                             </div>
+
+                            <div class="form-group">
+                                <label for="color">Цвет:</label>
+                                <input type="text" id="color" placeholder="Введите цвет" value="КОФЕ С МОЛОКОМ">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="order">Номер заказа:</label>
+                                <input type="text" id="order" placeholder="Введите номер заказа" value="1988">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="city">Город:</label>
+                                <input type="text" id="city" placeholder="Введите город" value="Россия (КЕНГУРУ)">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="address">Адрес:</label>
+                                <input type="text" id="address" placeholder="Введите адрес" value="">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="preview-section">
+                    <h3>Предварительный просмотр</h3>
+                    <div id="single-preview"></div>
+                </div>
+            </div>
+
+            <!-- Массовая генерация -->
+            <div id="mass-tab" class="tab-content">
+                <div class="csv-section">
+                    <h2>Загрузка CSV данных</h2>
+                    
+                    <div style="background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%); padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; border-left: 4px solid #2196f3;">
+                        <div style="display: flex; align-items: start; gap: 12px;">
+                            <span style="font-size: 24px;">💡</span>
+                            <div>
+                                <strong style="color: #1565c0; display: block; margin-bottom: 5px;">Новые функции!</strong>
+                                <p style="margin: 0; color: #424242; font-size: 13px; line-height: 1.5;">
+                                    • <strong>Сохранение проектов</strong> - загружайте и сохраняйте свою работу<br>
+                                    • <strong>Редактирование стикеров</strong> - изменяйте любые данные на стикере<br>
+                                    • <strong>Дублирование</strong> - создавайте копии стикеров в один клик<br>
+                                    • <strong>Удаление</strong> - убирайте ненужные стикеры из списка
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="file-upload" onclick="document.getElementById('csvFile').click()">
+                        <p>📁 Кликните для выбора CSV файла или перетащите файл сюда</p>
+                        <p style="font-size: 12px; color: #666; margin-top: 10px;">
+                            Поддерживаемый формат: CSV с разделителем ";" или табуляцией и колонками: № заказа, Страна, Адрес, Артикул, Наименование, Цвет, RAL<br>
+                            <strong>Автоматические коды цветов:</strong> Арабская ночь (-AN), Кофе с молоком (-CM), Лазурный бриз (-LB), Оловянный (-O), Пудра (-P), Снежное утро (-SU), Туманный Альбион (-TA)
+                        </p>
+                    </div>
+                    
+                    <input type="file" id="csvFile" class="file-input" accept=".csv" onchange="handleFileSelect(event)">
+                    
+                    <div style="margin: 20px 0;">
+                        <label for="csvText">Или вставьте CSV данные вручную:</label>
+                        <textarea id="csvText" class="csv-textarea" placeholder="№ заказа	 Дата оформ-ия заказа	Дата отгрузки заказа	Страна	Адрес	 ЧПУ	 Фаска/Пр.	шлифовка - 1	 1-й грунт	шлифовка - 2	 2-й грунт	матовка	 Эмаль	 Упаковка	Артикул	Наименование	Кол-во	Доп.	Цвет	RAL
+2009	2025.09 - 03	2025.09 - 25 (!)	Россия	МО	+	+	+	+	+	+	+	+		BC-J3.0	кроватка от 1,5 до 8-ми	1	справа	Туманный Альбион	RAL 7035 classic
+2010	2025.09 - 04	2025.09 - 26	Россия	СПб	+	+	+	+	+	+	+	+		BC-J4.0	шкафчик двухдверный	1		Кофе с молоком	RAL 7035 classic
+2011	2025.09 - 05	2025.09 - 27	Россия	Екатеринбург	+	+	+	+	+	+	+	+		BC-J5.0	комод	1		Арабская ночь	RAL 9010"></textarea>
+                    </div>
+                    
+                     <button class="button" onclick="loadSampleData()">Загрузить семпл</button>
+                     <button class="button" onclick="generateStickers()">Генерировать стикеры</button>
+                     <button class="button" onclick="downloadAllStickers()" id="downloadBtn" disabled>Скачать файл для печати</button>
+                     <button class="button" onclick="printDirectly()" id="printBtn" disabled>Печать на Xprinter XP-460B</button>
+                     
+                     <div class="project-management-section">
+                         <h3>Управление проектами</h3>
+                         <button class="button secondary" onclick="saveProject()" id="saveProjectBtn" disabled>Сохранить проект</button>
+                         <button class="button secondary" onclick="document.getElementById('projectFile').click()">Загрузить проект</button>
+                         <input type="file" id="projectFile" class="file-input" accept=".json" onchange="loadProject(event)">
+                         <p>Сохраняйте проект, чтобы не потерять данные и адреса заказов.</p>
+                     </div>
+                     
+                     <div id="status" class="status"></div>
+                     
+                     <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-top: 20px; font-size: 12px;">
+                         <h4 style="margin: 0 0 10px 0; color: #333;">📋 Инструкция по настройке Xprinter XP-460B:</h4>
+                         <ol style="margin: 0; padding-left: 20px; color: #666;">
+                             <li>Подключите принтер к компьютеру через USB</li>
+                             <li>Установите драйвер Xprinter XP-460B</li>
+                             <li>В настройках принтера создайте размер этикетки 100x50 мм</li>
+                             <li>Загрузите этикетки в принтер</li>
+                             <li>Нажмите "Печать на Xprinter XP-460B" для прямой печати</li>
+                         </ol>
+                     </div>
+                 </div>
+
+                <!-- Секция редактирования адресов -->
+                <div id="address-edit-section" class="address-edit-section" style="display: none;">
+                    <h3>📝 Редактирование адресов заказов</h3>
+                    <p style="color: #666; margin-bottom: 20px;">Добавьте точные адреса для каждого заказа. После ввода адресов нажмите "Обновить стикеры" для генерации с новыми адресами.</p>
+                    <div id="address-forms-container"></div>
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="button" onclick="updateStickersWithAddresses()">Обновить стикеры</button>
+                        <button class="button secondary" onclick="hideAddressEditSection()">Очистить всё</button>
+                    </div>
+                </div>
+                
+                <div class="preview-section">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <h3 style="margin: 0;">Сгенерированные стикеры</h3>
+                        <span id="sticker-count" style="background: #f5a89b; color: white; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: 500;"></span>
+                    </div>
+                    <div id="stickers-container"></div>
+                </div>
+            </div>
+
+            <!-- Магазины-партнёры -->
+            <div id="partners-tab" class="tab-content">
+                <div class="form-section">
+                    <h2>Управление магазинами-партнёрами</h2>
+                    <p style="color: #666; margin-bottom: 20px;">Добавляйте и редактируйте список магазинов-партнёров для использования в стикерах.</p>
+                    
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label for="partnerName">Название магазина:</label>
+                        <input type="text" id="partnerName" placeholder="Введите название магазина-партнёра" style="margin-bottom: 10px;">
+                        <button class="button" onclick="addPartner()" style="width: 100%; margin-bottom: 0;">Сохранить</button>
+                    </div>
+                    
+                    <div id="partnersList" class="partners-list">
+                        <!-- Список магазинов будет генерироваться динамически -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно редактирования стикера -->
+    <div id="editModal" class="modal-overlay" onclick="closeEditModal(event)">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div class="modal-header">
+                <h2>Редактировать стикер</h2>
+                <button class="modal-close" onclick="closeEditModal()">&times;</button>
+            </div>
+            <form class="modal-form" id="editStickerForm" onsubmit="saveEditedSticker(event)">
+                <div class="modal-form-group">
+                    <label for="edit-brand">Бренд:</label>
+                    <input type="text" id="edit-brand" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="edit-article">Артикул:</label>
+                    <input type="text" id="edit-article" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="edit-name">Наименование:</label>
+                    <input type="text" id="edit-name" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="edit-color">Цвет:</label>
+                    <input type="text" id="edit-color" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="edit-ral">RAL:</label>
+                    <input type="text" id="edit-ral">
+                </div>
+                <div class="modal-form-group">
+                    <label for="edit-order">Номер заказа:</label>
+                    <input type="text" id="edit-order" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="edit-country">Страна:</label>
+                    <input type="text" id="edit-country" required>
+                </div>
+                <div class="modal-form-group">
+                    <label for="edit-city">Город:</label>
+                    <input type="text" id="edit-city">
+                </div>
+                <div class="modal-form-group">
+                    <label for="edit-address">Адрес:</label>
+                    <input type="text" id="edit-address">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="button secondary" onclick="closeEditModal()">Отмена</button>
+                    <button type="submit" class="button">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        let stickersData = [];
+        let orderAddresses = {}; // Хранение адресов для каждого заказа
+        let editingIndex = -1; // Индекс редактируемого стикера
+        let partnersList = []; // Список магазинов-партнёров
+
+        // Показать нужную вкладку
+        function showTab(tabName) {
+            // Скрыть все вкладки
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Показать выбранную вкладку
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Функция для обновления превью одиночного стикера
+        function updateSinglePreview() {
+            const brand = document.getElementById('brand').value;
+            const model = document.getElementById('model').value;
+            const color = document.getElementById('color').value;
+            const order = document.getElementById('order').value;
+            const city = document.getElementById('city').value;
+            const address = document.getElementById('address').value;
+
+            const stickerInfo = getStickerCountForArticle(model, city);
+            const count = stickerInfo.count;
+            const isKangarooRule = stickerInfo.isKangarooRule;
+            
+            const baseData = {
+                brand: brand,
+                model: model,
+                color: color,
+                order: order,
+                city: city,
+                address: address,
+                country: '',
+                article: model,
+                name: '',
+                ral: '',
+                isKangarooRule: isKangarooRule
+            };
+
+            let stickers = [];
+            if (count === 0) {
+                document.getElementById('single-preview').innerHTML =
+                    '<p style="text-align:center;color:#666;padding:20px;">Для артикула BC-J3.5-RD стикеры не генерируются.</p>';
+                return;
+            }
+            if (count > 1) {
+                for (let i = 1; i <= count; i++) {
+                    stickers.push(generateStickerHTML({ ...baseData, partIndex: i, partTotal: count }));
+                }
+            } else {
+                stickers.push(generateStickerHTML(baseData));
+            }
+
+            document.getElementById('single-preview').innerHTML = `
+                <div class="stickers-grid">${stickers.join('')}</div>
+            `;
+        }
+
+        // Функция для получения кода цвета на основе названия
+        function getColorCode(colorName) {
+            if (!colorName) return '';
+            
+            const normalizedColor = colorName.toLowerCase().trim();
+
+            const exactMap = {
+                'арабская ночь': '-AN',
+                'кофе с молоком': '-CM',
+                'лазурный бриз': '-LB',
+                'оловянный': '-O',
+                'пудра': '-P',
+                'снежное утро': '-SU',
+                'туманный альбион': '-TA'
+            };
+
+            if (exactMap[normalizedColor]) return exactMap[normalizedColor];
+
+            // Частичное совпадение: от длинных ключевых слов к коротким
+            const colorKeywords = [
+                ['кофе с молоком', '-CM'],
+                ['туманный альбион', '-TA'],
+                ['арабская ночь', '-AN'],
+                ['лазурный бриз', '-LB'],
+                ['снежное утро', '-SU'],
+                ['арабск', '-AN'],
+                ['оловянн', '-O'],
+                ['лазурн', '-LB'],
+                ['туман', '-TA'],
+                ['снежн', '-SU'],
+                ['пудр', '-P'],
+                ['кофе', '-CM'],
+            ];
+
+            for (const [keyword, code] of colorKeywords) {
+                if (normalizedColor.includes(keyword)) {
+                    return code;
+                }
+            }
+
+            return '';
+        }
+
+        // Функция для генерации артикула с кодом цвета
+        function generateArticleWithColorCode(article, colorName) {
+            if (!article) return '';
+            
+            const colorCode = getColorCode(colorName);
+            if (colorCode) {
+                // Убираем существующий код цвета если он есть
+                const baseArticle = article.replace(/-(AN|CM|LB|O|P|SU|TA)$/, '');
+                return baseArticle + colorCode;
+            }
+            
+            return article;
+        }
+
+        // Определение количества стикеров по модели
+        function getStickerCountForArticle(article, city = '') {
+            if (!article) return { count: 1, isKangarooRule: false };
+
+            // BC-J3.5-RD — в заказе наклейка не нужна (проверка до снятия -RD, иначе SKU сольётся с BC-J3.5)
+            const skuForRd = article
+                .trim()
+                .toUpperCase()
+                .replace(/-(AN|CM|LB|O|P|SU|TA)$/i, '')
+                .replace(/^BC[A-Z]*-/, 'BC-');
+            if (/^BC-J3\.5-RD(?:$|-)/.test(skuForRd)) {
+                return { count: 0, isKangarooRule: false };
+            }
+
+            // Удаляем цветовой суффикс вида -AN|-CM|-LB|-O|-P|-SU|-TA
+            let base = article
+                .trim()
+                .toUpperCase()
+                .replace(/-(AN|CM|LB|O|P|SU|TA)$/i, '')
+                // Нормализуем любые варианты префикса BCXXX- к BC-
+                .replace(/^BC[A-Z]*-/, 'BC-');
+            
+            // Проверяем, есть ли суффиксы -L или -R (их нужно сохранить для особых правил)
+            const hasLRSuffix = /-[LR]$/.test(base);
+            
+            // Если нет -L/-R, удаляем дополнительные суффиксы товаров (например, -М для матраса, -PPR для бумаги)
+            if (!hasLRSuffix) {
+                // Удаляем любые суффиксы после последнего дефиса (если это не часть основного номера вида J3.0)
+                base = base.replace(/-[^J0-9.]+$/, '');
+            }
+
+            // Специальное правило для городов с упоминанием Кенгуру/КЕНГУРУ в скобках
+            if (city && (city.includes('Кенгуру') || city.includes('КЕНГУРУ'))) {
+                if (base === 'BC-J5.3' || base === 'BC-J5.4') return { count: 2, isKangarooRule: true };
+                if (base === 'BC-J5.6') return { count: 3, isKangarooRule: true };
+            }
+
+            // Точные соответствия
+            if (base === 'BC-J4.0') return { count: 2, isKangarooRule: false };
+            if (base === 'BC-J5.6') return { count: 2, isKangarooRule: false };
+            if (base === 'BC-J5.8') return { count: 2, isKangarooRule: false };
+            if (base === 'BC-J7.0') return { count: 3, isKangarooRule: false };
+            if (base === 'BC-J7.3.2') return { count: 3, isKangarooRule: false };
+            if (base === 'BC-J7.3.3') return { count: 3, isKangarooRule: false };
+
+            // BC-J3.5 без -L/-R: 4 стикера (кроватка от 3х лет, 1–4 из 4). См. BC-J3.5-RD — исключение выше.
+            if (base === 'BC-J3.5') return { count: 4, isKangarooRule: false };
+
+            // Левый/правый варианты
+            if (base === 'BC-J3.5-L' || base === 'BC-J3.5-R') return { count: 4, isKangarooRule: false };
+            if (base === 'BC-J3.2-L' || base === 'BC-J3.2-R') return { count: 6, isKangarooRule: false };
+
+            return { count: 1, isKangarooRule: false };
+        }
+
+        // Генерация HTML для стикера (единый дизайн для одиночного и массового)
+        function generateStickerHTML(data, index = -1, showControls = false) {
+            const articleWithColor = generateArticleWithColorCode(data.article || data.model, data.color);
+            const hasParts = Number.isInteger(data.partIndex) && Number.isInteger(data.partTotal) && data.partTotal > 1;
+            
+            // Всегда пишем "из" маленькими буквами
+            const displayName = (data.name || 'ШКАФЧИК ДВУХДВЕРНЫЙ') + (hasParts ? ` (${data.partIndex} <span class="lc-word">из</span> ${data.partTotal})` : '');
+            
+            const controlsHTML = showControls && index >= 0 ? `
+                <div class="sticker-controls">
+                    <button class="sticker-control-btn" onclick="editSticker(${index})" title="Редактировать">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </button>
+                    <button class="sticker-control-btn" onclick="duplicateSticker(${index})" title="Дублировать">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                        </svg>
+                    </button>
+                    <button class="sticker-control-btn" onclick="deleteSticker(${index})" title="Удалить">
+                        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M6 18L18 6M6 6l12 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </button>
+                </div>
+            ` : '';
+            
+            return `
+                <div class="sticker">
+                    ${controlsHTML}
+                    <div class="sticker-header">
+                        <div class="brand-name">${data.brand}</div>
+                        <div class="separator"></div>
+                        <div class="model-code">${articleWithColor}</div>
+                        <div class="separator"></div>
+                    </div>
+                    <div class="sticker-content">
+                        <div class="info-row">
+                            <span class="label">МОД.:</span>
+                            <span class="value uppercase">${displayName}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">ЦВЕТ:</span>
+                            <span class="value uppercase">${data.color} ${data.ral ? `(${data.ral})` : ''}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">ЗАКАЗ:</span>
+                            <span class="value uppercase">№ ${data.orderNumber || data.order}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">ГОРОД:</span>
+                            <span class="value">${data.country + (data.city ? ', ' + data.city : '')}</span>
+                        </div>
+                        <div class="info-row">
+                            <span class="label">АДРЕС:</span>
+                            <span class="value">${data.address || '________________'}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Обработка выбора файла
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('csvText').value = e.target.result;
+                };
+                reader.readAsText(file);
+            }
+        }
+
+        // Загрузка семпловых данных для тестирования
+        function loadSampleData() {
+            const sampleData = `№ заказа	Дата оформ-ия заказа	Дата отгрузки заказа	Страна	Адрес	ЧПУ	Фаска/Пр.	шлифовка - 1	1-й грунт	шлифовка - 2	2-й грунт	матовка	Эмаль	Упаковка	Артикул	Наименование	Кол-во	Доп.	Цвет	RAL
+2009	2025.09 - 03	2025.09 - 25 (!)	Россия	Москва (КЕНГУРУ)	+	+	+	+	+	+	+	+		BC-J5.3	шкафчик трехдверный	1		Туманный Альбион	RAL 7035 classic
+2010	2025.09 - 04	2025.09 - 26	Россия	СПб (Кенгуру)	+	+	+	+	+	+	+	+		BC-J5.4	шкафчик четырехдверный	1		Кофе с молоком	RAL 7035 classic
+2011	2025.09 - 05	2025.09 - 27	Россия	Екатеринбург (КЕНГУРУ)	+	+	+	+	+	+	+	+		BC-J5.6	комод шестиящичный	1		Арабская ночь	RAL 9010
+2012	2025.09 - 06	2025.09 - 28	Россия	Новосибирск	+	+	+	+	+	+	+	+		BC-J4.0	шкафчик двухдверный	1		Лазурный бриз	RAL 5002
+2013	2025.09 - 07	2025.09 - 29	Россия	Казань	+	+	+	+	+	+	+	+		BC-J7.0	стол	1		Оловянный	RAL 7004
+2014	2025.09 - 08	2025.09 - 30	Россия	Нижний Новгород	+	+	+	+	+	+	+	+		BC-J8.0	кровать	1		Снежное утро	RAL 9003`;
+
+            document.getElementById('csvText').value = sampleData;
+            showStatus('Семпловые данные загружены. Нажмите "Генерировать стикеры" для тестирования', 'success');
+        }
+
+        // Парсинг CSV для сложного формата (поддержка табуляции и точки с запятой)
+        function parseCSV(csvText) {
+            const lines = csvText.trim().split('\n');
+            const data = [];
+            
+            // Определяем разделитель (табуляция или точка с запятой)
+            // Используем наличие табуляций в любом месте файла, чтобы не зависеть от формата артикула
+            const hasTabs = lines.some(line => line.includes('\t'));
+            const separator = hasTabs ? '\t' : ';';
+            
+            console.log('Используемый разделитель:', separator === '\t' ? 'табуляция' : 'точка с запятой');
+            
+            // Пропускаем заголовочные строки и ищем строку с заголовками колонок
+            let headerLineIndex = -1;
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].toLowerCase();
+                if (line.includes('№ заказа') && line.includes('страна') && line.includes('артикул')) {
+                    headerLineIndex = i;
+                    break;
+                }
+            }
+            
+            if (headerLineIndex === -1) {
+                throw new Error('Не найдена строка с заголовками колонок');
+            }
+            
+            console.log('Найдена строка заголовков на позиции:', headerLineIndex);
+            
+            // Парсим данные начиная со строки после заголовков
+            for (let i = headerLineIndex + 1; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line || line.length < 10) continue;
+                
+                // Разбиваем строку по определенному разделителю
+                const values = line.split(separator).map(v => v.trim().replace(/"/g, ''));
+                
+                console.log(`Строка ${i}:`, values);
+                
+                // Проверяем, что у нас достаточно колонок и есть непустой артикул (любой префикс)
+                if (values.length >= 15 && values[14] && values[14].trim() !== '') {
+                    // Фильтруем только строки с реальными заказами (не отмены)
+                    const shipDate = values[2] || '';
+                    if (shipDate !== 'ОТМЕНА' && shipDate !== '') {
+                        const record = {
+                            orderNumber: values[0] || '',
+                            orderDate: values[1] || '',
+                            shipDate: shipDate,
+                            country: values[3] || '',
+                            city: values[4] || '', // Данные из поля "Адрес" в CSV (на самом деле город)
+                            address: '', // Всегда пустой адрес - будет заполняться вручную
+                            article: values[14] || '',
+                            name: values[15] || '',
+                            quantity: values[16] || '',
+                            additional: values[17] || '',
+                            color: values[18] || '',
+                            ral: values[19] || '',
+                            price: values[20] || '',
+                            brand: 'BABY CHIPAK' // Фиксированный бренд
+                        };
+                        
+                        console.log('Добавлена запись:', record);
+                        data.push(record);
+                    }
+                }
+            }
+            
+            return data;
+        }
+
+        // Генерация стикеров
+        function generateStickers() {
+            const csvText = document.getElementById('csvText').value.trim();
+            
+            if (!csvText) {
+                showStatus('Введите CSV данные', 'error');
+                return;
+            }
+            
+            try {
+                console.log('Начинаем парсинг CSV...');
+                const parsed = parseCSV(csvText);
+                console.log('Найдено записей:', parsed.length);
+                console.log('Данные:', parsed);
+                // Разворачиваем записи с учетом правил количества стикеров
+                const expanded = [];
+                parsed.forEach(item => {
+                    const stickerInfo = getStickerCountForArticle(item.article, item.city);
+                    const count = stickerInfo.count;
+                    const isKangarooRule = stickerInfo.isKangarooRule;
+
+                    if (count === 0) {
+                        return;
+                    }
+                    
+                    if (count > 1) {
+                        for (let i = 1; i <= count; i++) {
+                            expanded.push({ ...item, partIndex: i, partTotal: count, isKangarooRule: isKangarooRule });
+                        }
+                    } else {
+                        expanded.push({ ...item, isKangarooRule: isKangarooRule });
+                    }
+                });
+                stickersData = expanded;
+                
+                if (stickersData.length === 0) {
+                    showStatus('Не найдено подходящих записей для генерации стикеров. Проверьте формат данных.', 'error');
+                    return;
+                }
+                
+                // Сохраняем счетчик стикеров для CRM дашборда
+                const totalStickers = parseInt(localStorage.getItem('totalStickersGenerated') || '0');
+                localStorage.setItem('totalStickersGenerated', (totalStickers + stickersData.length).toString());
+                
+                // Генерируем HTML для всех стикеров
+                renderStickers();
+                
+                // Показываем секцию редактирования адресов
+                showAddressEditSection();
+                
+                 document.getElementById('downloadBtn').disabled = false;
+                 document.getElementById('printBtn').disabled = false;
+                 document.getElementById('saveProjectBtn').disabled = false;
+                 showStatus(`Успешно сгенерировано ${stickersData.length} стикеров. Добавьте адреса для каждого заказа.`, 'success');
+                 
+            } catch (error) {
+                console.error('Ошибка парсинга:', error);
+                showStatus('Ошибка при обработке CSV: ' + error.message, 'error');
+            }
+        }
+
+        // Показать статус
+        function showStatus(message, type) {
+            const status = document.getElementById('status');
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 5000);
+        }
+
+        // Показать секцию редактирования адресов
+        function showAddressEditSection() {
+            const section = document.getElementById('address-edit-section');
+            section.style.display = 'block';
+            
+            // Группируем заказы по номеру
+            const ordersMap = {};
+            stickersData.forEach((item, index) => {
+                const orderNum = item.orderNumber;
+                if (!ordersMap[orderNum]) {
+                ordersMap[orderNum] = {
+                    orderNumber: orderNum,
+                    country: item.country,
+                    city: item.city, // Город из поля "Адрес" в CSV
+                    originalAddress: '', // Не используем адрес из CSV
+                    items: []
+                };
+                }
+                ordersMap[orderNum].items.push({
+                    index: index,
+                    article: item.article,
+                    name: item.name,
+                    color: item.color,
+                    ral: item.ral
+                });
+            });
+            
+            // Создаем формы для каждого заказа
+            const formsContainer = document.getElementById('address-forms-container');
+            formsContainer.innerHTML = '';
+            
+            Object.values(ordersMap).forEach(order => {
+                const hasAddress = orderAddresses[order.orderNumber] && orderAddresses[order.orderNumber].trim() !== '';
+                
+                // Проверяем, содержит ли город название магазина-партнёра
+                const isPartnerStore = partnersList.some(partner => 
+                    order.city && order.city.toLowerCase().includes(partner.toLowerCase())
+                );
+                
+                let formClass = hasAddress ? 'order-address-form address-saved' : 'order-address-form address-not-edited';
+                if (isPartnerStore) {
+                    formClass = 'order-address-form partner-store';
+                }
+                
+                const formHtml = `
+                    <div class="${formClass}" id="form-${order.orderNumber}">
+                        <h4>Заказ №${order.orderNumber}</h4>
+                        <div class="order-info">
+                            <span>Страна: ${order.country}</span>
+                            <span>Город: ${order.city}</span>
+                            <span>Товаров: ${order.items.length}</span>
+                            <span>Артикулы: ${order.items.map(item => item.article).join(', ')}</span>
+                        </div>
+                        <div class="address-input-group">
+                            <input type="text" 
+                                   id="address-${order.orderNumber}" 
+                                   placeholder="Введите точный адрес доставки" 
+                                   value="${orderAddresses[order.orderNumber] || ''}"
+                                   onkeypress="if(event.key==='Enter') saveAddress('${order.orderNumber}')">
+                            <button onclick="saveAddress('${order.orderNumber}')">Сохранить</button>
+                        </div>
+                    </div>
+                `;
+                formsContainer.innerHTML += formHtml;
+            });
+        }
+
+        // Скрыть секцию редактирования адресов и очистить всё
+        function hideAddressEditSection() {
+            if (confirm('Вы уверены, что хотите очистить все данные? Это действие нельзя отменить.\n\nРекомендуется сначала сохранить проект.')) {
+                document.getElementById('address-edit-section').style.display = 'none';
+                document.getElementById('stickers-container').innerHTML = '';
+                document.getElementById('csvText').value = '';
+                stickersData = [];
+                orderAddresses = {};
+                
+                // Деактивируем кнопки
+                document.getElementById('downloadBtn').disabled = true;
+                document.getElementById('printBtn').disabled = true;
+                document.getElementById('saveProjectBtn').disabled = true;
+                
+                showStatus('Все данные очищены', 'success');
+            }
+        }
+
+
+        // Сохранить адрес для заказа
+        function saveAddress(orderNumber) {
+            const addressInput = document.getElementById(`address-${orderNumber}`);
+            const address = addressInput.value.trim();
+            const formElement = document.getElementById(`form-${orderNumber}`);
+            
+            if (address) {
+                orderAddresses[orderNumber] = address;
+                
+                // Обновляем CSS класс формы
+                formElement.className = 'order-address-form address-saved';
+                
+                showStatus(`Адрес для заказа №${orderNumber} сохранен`, 'success');
+            } else {
+                showStatus('Введите адрес', 'error');
+            }
+        }
+
+        // Обновить стикеры с новыми адресами
+        function updateStickersWithAddresses() {
+            // Обновляем данные стикеров с новыми адресами
+            stickersData.forEach(item => {
+                if (orderAddresses[item.orderNumber]) {
+                    item.address = orderAddresses[item.orderNumber];
+                }
+            });
+            
+            // Перегенерируем стикеры
+            renderStickers();
+            
+            showStatus('Стикеры обновлены с новыми адресами', 'success');
+        }
+
+        // Функция склонения слова "стикер"
+        function getStickerWord(count) {
+            const lastDigit = count % 10;
+            const lastTwoDigits = count % 100;
+            
+            if (lastTwoDigits >= 11 && lastTwoDigits <= 19) {
+                return 'стикеров';
+            }
+            if (lastDigit === 1) {
+                return 'стикер';
+            }
+            if (lastDigit >= 2 && lastDigit <= 4) {
+                return 'стикера';
+            }
+            return 'стикеров';
+        }
+
+        // Рендер всех стикеров с кнопками управления
+        function renderStickers() {
+            const stickersHtml = stickersData.map((data, index) => generateStickerHTML(data, index, true)).join('');
+            document.getElementById('stickers-container').innerHTML = `
+                <div class="stickers-grid">
+                    ${stickersHtml}
+                </div>
+            `;
+            
+            // Обновляем счетчик стикеров
+            const counterElement = document.getElementById('sticker-count');
+            if (counterElement) {
+                counterElement.textContent = `Всего: ${stickersData.length} ${getStickerWord(stickersData.length)}`;
+            }
+        }
+
+        // Открыть модальное окно редактирования стикера
+        function editSticker(index) {
+            if (index >= 0 && index < stickersData.length) {
+                editingIndex = index;
+                const data = stickersData[index];
+                
+                // Заполняем форму данными
+                document.getElementById('edit-brand').value = data.brand || 'BABY CHIPAK';
+                document.getElementById('edit-article').value = data.article || data.model || '';
+                document.getElementById('edit-name').value = data.name || '';
+                document.getElementById('edit-color').value = data.color || '';
+                document.getElementById('edit-ral').value = data.ral || '';
+                document.getElementById('edit-order').value = data.orderNumber || data.order || '';
+                document.getElementById('edit-country').value = data.country || '';
+                document.getElementById('edit-city').value = data.city || '';
+                document.getElementById('edit-address').value = data.address || '';
+                
+                // Показываем модальное окно
+                document.getElementById('editModal').classList.add('active');
+            }
+        }
+
+        // Закрыть модальное окно редактирования
+        function closeEditModal(event) {
+            // Если клик по overlay или вызов без параметров
+            if (!event || event.target === event.currentTarget) {
+                document.getElementById('editModal').classList.remove('active');
+                editingIndex = -1;
+            }
+        }
+
+        // Сохранить отредактированный стикер
+        function saveEditedSticker(event) {
+            event.preventDefault();
+            
+            if (editingIndex >= 0 && editingIndex < stickersData.length) {
+                // Обновляем данные стикера
+                stickersData[editingIndex].brand = document.getElementById('edit-brand').value;
+                stickersData[editingIndex].article = document.getElementById('edit-article').value;
+                stickersData[editingIndex].name = document.getElementById('edit-name').value;
+                stickersData[editingIndex].color = document.getElementById('edit-color').value;
+                stickersData[editingIndex].ral = document.getElementById('edit-ral').value;
+                stickersData[editingIndex].orderNumber = document.getElementById('edit-order').value;
+                stickersData[editingIndex].country = document.getElementById('edit-country').value;
+                stickersData[editingIndex].city = document.getElementById('edit-city').value;
+                stickersData[editingIndex].address = document.getElementById('edit-address').value;
+                
+                // Обновляем также order для совместимости
+                stickersData[editingIndex].order = document.getElementById('edit-order').value;
+                
+                // Перерисовываем
+                renderStickers();
+                closeEditModal();
+                showStatus('Стикер успешно отредактирован', 'success');
+            }
+        }
+
+        // Дублировать стикер
+        function duplicateSticker(index) {
+            if (index >= 0 && index < stickersData.length) {
+                // Создаем копию данных стикера
+                const duplicate = JSON.parse(JSON.stringify(stickersData[index]));
+                // Вставляем копию сразу после оригинала
+                stickersData.splice(index + 1, 0, duplicate);
+                // Перерисовываем
+                renderStickers();
+                showStatus('Стикер продублирован', 'success');
+            }
+        }
+
+        // Удалить стикер
+        function deleteSticker(index) {
+            if (index >= 0 && index < stickersData.length) {
+                if (confirm('Вы уверены, что хотите удалить этот стикер?')) {
+                    stickersData.splice(index, 1);
+                    renderStickers();
+                    
+                    // Если больше нет стикеров, деактивируем кнопки
+                    if (stickersData.length === 0) {
+                        document.getElementById('downloadBtn').disabled = true;
+                        document.getElementById('printBtn').disabled = true;
+                        document.getElementById('saveProjectBtn').disabled = true;
+                        showStatus('Все стикеры удалены', 'success');
+                    } else {
+                        showStatus('Стикер удален', 'success');
+                    }
+                }
+            }
+        }
+
+        // Функция для получения CSS стилей для печати
+        function getPrintStyles() {
+            return `
+                @page {
+                    size: 100mm 50mm;
+                    margin: 0;
+                }
+                
+                body { 
+                    font-family: Arial, sans-serif; 
+                    margin: 0; 
+                    padding: 0; 
+                    background: white;
+                    width: 100mm;
+                    height: 50mm;
+                }
+                
+                .sticker { 
+                    width: 100mm;
+                    height: 50mm;
+                    border: none;
+                    border-radius: 0;
+                    padding: 8px;
+                    box-sizing: border-box;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    page-break-after: always;
+                    background: white;
+                }
+                
+                .sticker-header {
+                    margin-bottom: 0px;
+                    text-align: center;
+                    position: relative;
+                    padding-top: 40px;
+                }
+                
+                .brand-name {
+                    font-size: 40px;
+                    font-weight: 400;
+                    color: #000;
+                    text-transform: uppercase;
+                    margin-bottom: 2px;
+                    line-height: 1.1;
+                    letter-spacing: 10px;
+                    text-align: center;
+                    text-justify: inter-character;
+                    width: calc(100% + 16px);
+                    position: absolute;
+                    top: 0;
+                    left: -4.5px;
+                    font-family: 'Arial', sans-serif;
+                }
+                
+                .separator {
+                    height: 2px;
+                    background-color: #000;
+                    margin: 3px 0;
+                }
+                
+                .model-code {
+                    font-size: 33px;
+                    font-weight: 400;
+                    color: #000;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                    line-height: 1.1;
+                }
+                
+                .sticker-content {
+                    flex: 1;
+                    display: flex;
+                    flex-direction: column;
+                    justify-content: space-between;
+                    margin-top: 4px;
+                }
+                
+                .info-row {
+                    display: flex;
+                    align-items: center;
+                    padding: 0px 0;
+                    min-height: 12px;
+                    border-bottom: 1px solid #e0e0e0;
+                }
+                
+                .info-row:last-child {
+                    border-bottom: none;
+                }
+                
+                .label {
+                    font-size: 9px;
+                    color: #666;
+                    font-weight: 500;
+                    min-width: 35px;
+                    margin-right: 8px;
+                    flex-shrink: 0;
+                    text-transform: uppercase;
+                    font-family: 'Arial', sans-serif;
+                }
+                
+                .value {
+                    font-size: 12px;
+                    color: #000;
+                    font-weight: 400;
+                    flex: 1;
+                    line-height: 1.2;
+                    font-family: 'Arial', sans-serif;
+                    min-height: 12px;
+                }
+                
+                .value.uppercase {
+                    text-transform: uppercase;
+                }
+                
+                /* Специальные стили для полей, которые должны быть заглавными */
+                .sticker .info-row:nth-child(1) .value,
+                .sticker .info-row:nth-child(2) .value,
+                .sticker .info-row:nth-child(3) .value {
+                    text-transform: uppercase;
+                }
+                
+                .value:empty::after {
+                    content: '________________';
+                    color: #ccc;
+                }
+            `;
+        }
+
+        // Скачивание всех стикеров для Xprinter XP-460B
+        function downloadAllStickers() {
+            if (stickersData.length === 0) {
+                showStatus('Нет данных для скачивания', 'error');
+                return;
+            }
+            
+            // Создаем HTML для печати на Xprinter XP-460B
+            const printHtml = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Стикеры для Xprinter XP-460B</title>
+                    <meta charset="UTF-8">
+                    <style>
+                        ${getPrintStyles()}
+                    </style>
+                </head>
+                <body>
+                    ${stickersData.map(data => generateStickerHTML(data)).join('')}
+                </body>
+                </html>
+            `;
+            
+            const blob = new Blob([printHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'stickers_xprinter_xp460b.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showStatus('Файл для Xprinter XP-460B скачан. Откройте его и нажмите Ctrl+P для печати', 'success');
+        }
+
+        // Прямая печать на Xprinter XP-460B
+        function printDirectly() {
+            if (stickersData.length === 0) {
+                showStatus('Нет данных для печати', 'error');
+                return;
+            }
+            
+            // Создаем HTML для прямой печати
+            const printHtml = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Печать стикеров</title>
+                    <meta charset="UTF-8">
+                    <style>
+                        ${getPrintStyles()}
+                    </style>
+                </head>
+                <body>
+                    ${stickersData.map(data => generateStickerHTML(data)).join('')}
+                </body>
+                </html>
+            `;
+            
+            // Открываем новое окно для печати
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printHtml);
+            printWindow.document.close();
+            
+            // Автоматически запускаем печать
+            setTimeout(() => {
+                printWindow.print();
+            }, 500);
+            
+            showStatus('Открыто окно печати. Выберите Xprinter XP-460B и настройте размер этикетки 100x50мм', 'success');
+        }
+
+        // Сохранение проекта в JSON файл
+        function saveProject() {
+            if (stickersData.length === 0) {
+                showStatus('Нет данных для сохранения. Сначала сгенерируйте стикеры.', 'error');
+                return;
+            }
+            
+            const projectData = {
+                version: '1.0',
+                timestamp: new Date().toISOString(),
+                csvText: document.getElementById('csvText').value,
+                stickersData: stickersData,
+                orderAddresses: orderAddresses,
+                partnersList: partnersList
+            };
+            
+            const jsonString = JSON.stringify(projectData, null, 2);
+            const blob = new Blob([jsonString], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            
+            // Генерируем имя файла с датой
+            const date = new Date();
+            const dateStr = date.toISOString().split('T')[0];
+            a.download = `sticker-project_${dateStr}.json`;
+            
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            showStatus('Проект успешно сохранен! Файл загружен на ваш компьютер.', 'success');
+        }
+
+        // Загрузка проекта из JSON файла
+        function loadProject(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const projectData = JSON.parse(e.target.result);
+                    
+                    // Проверяем версию и структуру
+                    if (!projectData.version || !projectData.stickersData) {
+                        throw new Error('Неверный формат файла проекта');
+                    }
+                    
+                    // Восстанавливаем данные
+                    document.getElementById('csvText').value = projectData.csvText || '';
+                    stickersData = projectData.stickersData || [];
+                    orderAddresses = projectData.orderAddresses || {};
+                    partnersList = projectData.partnersList || [];
+                    
+                    // Регенерируем стикеры
+                    if (stickersData.length > 0) {
+                        renderStickers();
+                        
+                        // Показываем секцию редактирования адресов
+                        showAddressEditSection();
+                        
+                        // Активируем кнопки
+                        document.getElementById('downloadBtn').disabled = false;
+                        document.getElementById('printBtn').disabled = false;
+                        document.getElementById('saveProjectBtn').disabled = false;
+                        document.getElementById('autoSaveBtn').disabled = false;
+                        
+                        // Переключаемся на вкладку массовой генерации
+                        document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+                        document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+                        document.getElementById('mass-tab').classList.add('active');
+                        document.querySelectorAll('.tab')[1].classList.add('active');
+                        
+                        const savedDate = new Date(projectData.timestamp).toLocaleString('ru-RU');
+                        showStatus(`Проект загружен успешно! Сохранен: ${savedDate}. Всего стикеров: ${stickersData.length}`, 'success');
+                    } else {
+                        showStatus('Проект загружен, но не содержит данных о стикерах', 'error');
+                    }
+                    
+                    // Обновляем список партнёров
+                    renderPartnersList();
+                    
+                } catch (error) {
+                    console.error('Ошибка загрузки проекта:', error);
+                    showStatus('Ошибка при загрузке проекта: ' + error.message, 'error');
+                }
+            };
+            reader.readAsText(file);
+            
+            // Сбрасываем input чтобы можно было загрузить тот же файл снова
+            event.target.value = '';
+        }
+
+        // Добавить магазин-партнёр
+        function addPartner() {
+            const nameInput = document.getElementById('partnerName');
+            const name = nameInput.value.trim();
+            
+            if (!name) {
+                showStatus('Введите название магазина', 'error');
+                return;
+            }
+            
+            // Проверяем, не существует ли уже такой магазин
+            if (partnersList.includes(name)) {
+                showStatus('Такой магазин уже существует', 'error');
+                return;
+            }
+            
+            partnersList.push(name);
+            nameInput.value = '';
+            console.log('Добавлен магазин:', name);
+            console.log('Текущий список партнёров:', partnersList);
+            renderPartnersList();
+            savePartnersToLocalStorage();
+            showStatus(`Магазин "${name}" добавлен`, 'success');
+        }
+
+        // Удалить магазин-партнёр
+        function deletePartner(index) {
+            if (index >= 0 && index < partnersList.length) {
+                const partnerName = partnersList[index];
+                if (confirm(`Вы уверены, что хотите удалить магазин "${partnerName}"?`)) {
+                    partnersList.splice(index, 1);
+                    renderPartnersList();
+                    savePartnersToLocalStorage();
+                    showStatus(`Магазин "${partnerName}" удален`, 'success');
+                }
+            }
+        }
+
+        // Редактировать магазин-партнёр
+        function editPartner(index) {
+            if (index >= 0 && index < partnersList.length) {
+                const newName = prompt('Введите новое название магазина:', partnersList[index]);
+                if (newName && newName.trim() !== '') {
+                    const trimmedName = newName.trim();
+                    // Проверяем, не существует ли уже такой магазин
+                    if (partnersList.includes(trimmedName) && partnersList[index] !== trimmedName) {
+                        showStatus('Такой магазин уже существует', 'error');
+                        return;
+                    }
+                    partnersList[index] = trimmedName;
+                    renderPartnersList();
+                    savePartnersToLocalStorage();
+                    showStatus(`Магазин переименован в "${trimmedName}"`, 'success');
+                }
+            }
+        }
+
+        // Отобразить список партнёров
+        function renderPartnersList() {
+            const container = document.getElementById('partnersList');
+            
+            if (partnersList.length === 0) {
+                container.innerHTML = '<div class="empty-partners">Список магазинов-партнёров пуст. Добавьте первый магазин выше.</div>';
+                return;
+            }
+            
+            const partnersHtml = partnersList.map((partner, index) => `
+                <div class="partner-item">
+                    <div class="partner-name">${partner}</div>
+                    <div class="partner-actions">
+                        <button class="partner-edit-btn" onclick="editPartner(${index})" title="Редактировать">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931zm0 0L19.5 7.125M18 14v4.75A2.25 2.25 0 0115.75 21H5.25A2.25 2.25 0 013 18.75V8.25A2.25 2.25 0 015.25 6H10" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                            </svg>
+                        </button>
+                        <button class="partner-delete-btn" onclick="deletePartner(${index})" title="Удалить">
+                            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M6 18L18 6M6 6l12 12" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            container.innerHTML = partnersHtml;
+        }
+
+        // Сохранить список партнёров в localStorage
+        function savePartnersToLocalStorage() {
+            try {
+                localStorage.setItem('stickerPartners', JSON.stringify(partnersList));
+                console.log('Список партнёров сохранён:', partnersList);
+            } catch (error) {
+                console.error('Ошибка сохранения списка партнёров:', error);
+                showStatus('Ошибка сохранения списка партнёров', 'error');
+            }
+        }
+
+        // Загрузить список партнёров из localStorage
+        function loadPartnersFromLocalStorage() {
+            try {
+                const savedPartners = localStorage.getItem('stickerPartners');
+                console.log('Загруженные партнёры из localStorage:', savedPartners);
+                if (savedPartners) {
+                    partnersList = JSON.parse(savedPartners);
+                    console.log('Партнёры успешно загружены:', partnersList);
+                    renderPartnersList();
+                } else {
+                    console.log('Нет сохранённых партнёров в localStorage');
+                }
+            } catch (error) {
+                console.error('Ошибка загрузки списка партнёров:', error);
+            }
+        }
+
+        // Инициализация
+        document.addEventListener('DOMContentLoaded', function() {
+            // Обработчики для одиночного стикера
+            const inputs = ['brand', 'model', 'color', 'order', 'city', 'address'];
+            inputs.forEach(inputId => {
+                const input = document.getElementById(inputId);
+                input.addEventListener('input', updateSinglePreview);
+            });
+            
+            // Инициализируем превью
+            updateSinglePreview();
+            
+            // Загружаем и инициализируем список партнёров
+            loadPartnersFromLocalStorage();
+            
+            // Закрытие модального окна по клавише Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeEditModal();
+                }
+            });
+            
+            // Обработка drag & drop
+            const fileUpload = document.querySelector('.file-upload');
+            fileUpload.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                fileUpload.classList.add('dragover');
+            });
+            
+            fileUpload.addEventListener('dragleave', () => {
+                fileUpload.classList.remove('dragover');
+            });
+            
+            fileUpload.addEventListener('drop', (e) => {
+                e.preventDefault();
+                fileUpload.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const file = files[0];
+                    if (file.type === 'text/csv' || file.name.endsWith('.csv')) {
+                        const reader = new FileReader();
+                        reader.onload = function(e) {
+                            document.getElementById('csvText').value = e.target.result;
+                        };
+                        reader.readAsText(file);
+                    } else {
+                        showStatus('Пожалуйста, выберите CSV файл', 'error');
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
